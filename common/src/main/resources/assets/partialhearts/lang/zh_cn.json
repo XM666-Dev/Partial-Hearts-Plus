@@ -1,0 +1,12 @@
+{
+  "patternlist.title": "心形图案",
+  "patternlist.single_row_health": "单行比例生命条",
+  "patternlist.single_row_health.tooltip": "生命值和伤害吸收值各显示一行。某一项的上限超过 20 点时，该行按比例显示为 10 颗心。",
+  "patternlist.new": "新建",
+  "patternlist.edit": "编辑",
+  "patternlist.duplicate": "复制",
+  "patternlist.delete": "删除",
+  "patternlist.selectpattern": "选择",
+  "key.category.partialhearts": "PartialHearts",
+  "key.partialhearts.menu": "打开自定义菜单"
+}

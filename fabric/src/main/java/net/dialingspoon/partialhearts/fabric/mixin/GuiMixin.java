@@ -1,5 +1,6 @@
 package net.dialingspoon.partialhearts.fabric.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.dialingspoon.partialhearts.PatternManager;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
@@ -15,6 +16,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @Shadow @Nullable protected abstract Player getCameraPlayer();
+
+    // The third ceil computes the row count used to position armor.
+    @ModifyExpressionValue(method = "renderPlayerHealth", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;ceil(F)I", ordinal = 2))
+    private int partialhearts$healthRows(int rows) {
+        if (!PatternManager.isSingleRowHealth()) return rows;
+        return getCameraPlayer().getAbsorptionAmount() > 0 ? 2 : 1;
+    }
 
     @Inject(method = "renderPlayerHealth", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Gui;displayHealth:I", opcode = Opcodes.PUTFIELD))
     private void recordDisplayHealth(GuiGraphics guiGraphics, CallbackInfo ci) {
