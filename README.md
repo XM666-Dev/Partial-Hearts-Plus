@@ -11,3 +11,7 @@ When enabled, the vanilla HUD shows health and absorption on separate rows. Each
 ![Custom health bar](https://cdn.modrinth.com/data/yCDCIq0C/images/e7a4caf4890d393b7963e4f1918f6f96ba0a5e72.gif)
 You can create fun patterns etched into your hearts as they lose health. With the built-in menu you can tweak the pixel removal settings to your heart's content (pun intended).
 ![Config Menu](https://cdn.modrinth.com/data/yCDCIq0C/images/0809ad018712a1142f033f7a4e52b018c0c8272f.png)
+
+### Build
+
+Run the Gradle build with JDK 21 or newer. The Forge and Fabric JARs target Java 17 for Minecraft 1.20.1.
