@@ -17,8 +17,7 @@ public class ColorfulRenderUtilsMixin {
     @WrapOperation(method = "drawColoredTexturedQuad", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShader(Ljava/util/function/Supplier;)V"))
     private static void changeShader(Supplier<ShaderInstance> supplier, Operation<Void> original, @Local(ordinal = 0, argsOnly = true) float u0, @Local(ordinal = 1, argsOnly = true) float u1, @Local(ordinal = 2, argsOnly = true) float v0, @Local(ordinal = 3, argsOnly = true) float v1, @Local(ordinal = 8, argsOnly = true) int alpha) {
         if (PatternManager.health != -1) {
-            supplier = PatternManager.getShader(alpha != 0, PatternManager.health, u0, u1, v0, v1);
-            PatternManager.health = -1;
+            supplier = PatternManager.takeHeartShader(alpha != 0, u0, u1, v0, v1);
         }
         original.call(supplier);
     }

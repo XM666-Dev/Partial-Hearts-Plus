@@ -54,7 +54,20 @@ class HeartLayoutTest {
         Gson gson = new Gson();
         var old = gson.fromJson("{\"patterns\":{},\"selectedPattern\":\"random\"}", PatternManager.PatternsConfig.class);
         assertFalse(old.singleRowHealth());
-        var enabled = new PatternManager.PatternsConfig(old.patterns(), old.selectedPattern(), true);
+        assertNull(old.hueShiftMultiplier());
+        var enabled = new PatternManager.PatternsConfig(old.patterns(), old.selectedPattern(), true, -2.5);
         assertEquals(enabled, gson.fromJson(gson.toJson(enabled), PatternManager.PatternsConfig.class));
+    }
+
+    @Test
+    void shiftsHueOnlyForExtraMaximumHealth() {
+        assertEquals(15.0F / 360, PatternManager.getHueShift(40));
+        assertEquals(0.0F, PatternManager.getHueShift(15, 3));
+        assertEquals(0.0F, PatternManager.getHueShift(20, 3));
+        assertEquals(1.0F / 240, PatternManager.getHueShift(20.5F, 3));
+        assertEquals(1.0F / 6, PatternManager.getHueShift(40, 3));
+        assertEquals(1.0F / 6, PatternManager.getHueShift(160, 3));
+        assertEquals(-1.0F / 6, PatternManager.getHueShift(40, -3));
+        assertEquals(0.0F, PatternManager.getHueShift(40, 0));
     }
 }

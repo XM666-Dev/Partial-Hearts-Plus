@@ -13,15 +13,17 @@ public abstract class ImmediatelyFastGuiGraphicsMixin {
 
     @WrapMethod(method = "innerBlit(Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V")
     private void stopBatching(ResourceLocation resourceLocation, int i, int j, int k, int l, int m, float f, float g, float h, float n, Operation<Void> original) {
-        boolean partialHeart = PatternManager.health != -1 && ImmediatelyFastApi.getApiImpl().getBatching().isHudBatching();
+        boolean partialHeart = PatternManager.hasHeartEffect() && ImmediatelyFastApi.getApiImpl().getBatching().isHudBatching();
 
         if (partialHeart)
             ImmediatelyFastApi.getApiImpl().getBatching().endHudBatching();
 
-        original.call(resourceLocation, i, j, k, l, m, f, g, h, n);
-
-        if (partialHeart)
-            ImmediatelyFastApi.getApiImpl().getBatching().beginHudBatching();
+        try {
+            original.call(resourceLocation, i, j, k, l, m, f, g, h, n);
+        } finally {
+            if (partialHeart)
+                ImmediatelyFastApi.getApiImpl().getBatching().beginHudBatching();
+        }
     }
 
 }
