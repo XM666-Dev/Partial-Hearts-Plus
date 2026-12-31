@@ -1,15 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "[46,)"
-issueTrackerURL = "https://github.com/DialingSpoon527/Partial-Hearts/issues"
+issueTrackerURL = "https://github.com/XM666-Dev/Partial-Hearts-Plus/issues"
 license = "MIT"
 
 [[mods]]
 modId = "partialhearts"
 version = "${version}"
-displayName = "Partial Hearts"
+displayName = "Partial Hearts Plus"
+displayTest = "IGNORE_ALL_VERSION"
 authors = "DialingSpoon"
 description = '''
-Exact health displayed with fractions of a heart.
+An unofficial fork of PartialHearts with fractional hearts and optional single-row health.
 '''
 logoFile = "assets/partialhearts/icon.png"
 
@@ -23,6 +24,6 @@ side = "BOTH"
 [[dependencies.partialhearts]]
 modId = "minecraft"
 mandatory = true
-versionRange = "(1.19.4,1.20.2)"
+versionRange = "[1.20.1]"
 ordering = "NONE"
 side = "BOTH"

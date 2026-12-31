@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "partialhearts",
   "version": "${version}",
-  "name": "Partial Hearts",
-  "description": "Exact health displayed with fractions of a heart.",
+  "name": "Partial Hearts Plus",
+  "description": "An unofficial fork of PartialHearts with fractional hearts and optional single-row health.",
   "authors": [
     "DialingSpoon"
   ],
   "contact": {
-    "issues": "https://github.com/DialingSpoon527/Partial-Hearts/issues",
-    "sources": "https://github.com/DialingSpoon527/Partial-Hearts"
+    "issues": "https://github.com/XM666-Dev/Partial-Hearts-Plus/issues",
+    "sources": "https://github.com/XM666-Dev/Partial-Hearts-Plus"
   },
   "license": "MIT",
   "icon": "assets/partialhearts/icon.png",
@@ -28,8 +28,8 @@
   ],
   "depends": {
     "fabricloader": ">=0.16.9",
-    "minecraft": ">1.19.4 <1.20.2",
-    "java": ">=15",
+    "minecraft": "1.20.1",
+    "java": ">=17",
     "fabric-api": "*"
   }
 }
