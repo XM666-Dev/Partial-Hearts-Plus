@@ -20,11 +20,11 @@ public abstract class ImmediatelyFastGuiGraphicsMixin {
 
     @Inject(method = "innerBlit(Lnet/minecraft/resources/ResourceLocation;IIIIIFFFF)V", at = @At("HEAD"), cancellable = true)
     private void stopBatching(ResourceLocation resourceLocation, int i, int j, int k, int l, int m, float f, float g, float h, float n, CallbackInfo ci) {
-        if (PatternManager.health != -1) {
+        if (PatternManager.hasHeartEffect()) {
             ci.cancel();
 
             RenderSystem.setShaderTexture(0, resourceLocation);
-            RenderSystem.setShader(PatternManager.getShader(PatternManager.health, f, g, h, n));
+            RenderSystem.setShader(PatternManager.takeHeartShader(f, g, h, n));
             Matrix4f matrix4f = this.pose.last().pose();
             BufferBuilder bufferBuilder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
             bufferBuilder.addVertex(matrix4f, i, k, m).setUv(f, h);
@@ -32,7 +32,6 @@ public abstract class ImmediatelyFastGuiGraphicsMixin {
             bufferBuilder.addVertex(matrix4f, j, l, m).setUv(g, n);
             bufferBuilder.addVertex(matrix4f, j, k, m).setUv(g, h);
             BufferUploader.drawWithShader(bufferBuilder.buildOrThrow());
-            PatternManager.health = -1;
         }
     }
 }

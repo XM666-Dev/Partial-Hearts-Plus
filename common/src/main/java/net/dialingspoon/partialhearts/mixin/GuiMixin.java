@@ -22,6 +22,8 @@ public abstract class GuiMixin {
     @Unique
     private HeartLayout partialhearts$layout;
     @Unique
+    private float partialhearts$hueShift;
+    @Unique
     private boolean partialhearts$first = true;
     @Unique
     private boolean partialhearts$absorptionFirst = true;
@@ -32,6 +34,7 @@ public abstract class GuiMixin {
     private void partialhearts$renderRows(GuiGraphics graphics, Player player, int x, int y, int spacing,
                                          int regen, float maxHealth, int health, int displayHealth, int absorption,
                                          boolean blinking, Operation<Void> original) {
+        partialhearts$hueShift = PatternManager.getHueShift(player.getMaxHealth());
         float previous = PatternManager.displayHealthFloat >= 0 ? PatternManager.displayHealthFloat : displayHealth;
         if (!PatternManager.isSingleRowHealth()) {
             partialhearts$layout = new HeartLayout(maxHealth, player.getHealth(), previous, player.getAbsorptionAmount());
@@ -69,7 +72,7 @@ public abstract class GuiMixin {
             partialhearts$blinkingCalled = true;
             PatternManager.health = partialhearts$layout.displayHealth();
         }
-        original.call(instance, guiGraphics, heartType, heartX, heartY, hardcore, blinking, false);
+        partialhearts$drawHealthHeart(instance, guiGraphics, heartType, heartX, heartY, hardcore, blinking, original);
     }
     @WrapOperation(method = "renderHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderHeart(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Gui$HeartType;IIZZZ)V", ordinal = 3))
     private void prepareHeartMask(Gui instance, GuiGraphics guiGraphics, Gui.HeartType heartType, int heartX, int heartY, boolean hardcore, boolean blinking, boolean half, Operation<Void> original) {
@@ -78,7 +81,18 @@ public abstract class GuiMixin {
                 partialhearts$first = false;
                 PatternManager.health = partialhearts$layout.health();
             }
-            original.call(instance, guiGraphics, heartType, heartX, heartY, hardcore, blinking, false);
+            partialhearts$drawHealthHeart(instance, guiGraphics, heartType, heartX, heartY, hardcore, blinking, original);
+        }
+    }
+
+    @Unique
+    private void partialhearts$drawHealthHeart(Gui instance, GuiGraphics graphics, Gui.HeartType heartType,
+                                             int x, int y, boolean hardcore, boolean blinking, Operation<Void> original) {
+        PatternManager.hueShift = partialhearts$hueShift;
+        try {
+            original.call(instance, graphics, heartType, x, y, hardcore, blinking, false);
+        } finally {
+            PatternManager.hueShift = 0;
         }
     }
 

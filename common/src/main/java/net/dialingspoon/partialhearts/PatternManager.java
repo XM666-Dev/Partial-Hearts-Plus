@@ -16,12 +16,16 @@ import java.util.function.Supplier;
 public class PatternManager {
     public static final String ORIGINAL_PATTERN = "original";
     public static final String RANDOM_PATTERN = "random";
+    private static final double DEFAULT_HUE_SHIFT_MULTIPLIER = 0.75;
+    private static final float[] FULL_HEART_MASK = new float[81];
     private static String selectedPatternName = ORIGINAL_PATTERN;
     private static boolean singleRowHealth;
+    private static double hueShiftMultiplier = DEFAULT_HUE_SHIFT_MULTIPLIER;
     private static int[] selectedPattern;
     private static int[] usedPixels;
     public static float displayHealthFloat = -1;
     public static float health = -1;
+    public static float hueShift;
 
     public static int[] getUsedPixels() {
         return usedPixels.clone();
@@ -43,6 +47,16 @@ public class PatternManager {
         return singleRowHealth;
     }
 
+    public static float getHueShift(float maxHealth) {
+        return getHueShift(maxHealth, hueShiftMultiplier);
+    }
+
+    static float getHueShift(float maxHealth, double multiplier) {
+        double extraHealth = Math.max(0.0, maxHealth - HeartLayout.ROW_CAPACITY);
+        double degrees = extraHealth * multiplier;
+        return Double.isFinite(degrees) ? (float) ((degrees % 360.0) / 360.0) : 0.0F;
+    }
+
     public static void savePatterns(Map<String, int[]> patterns, String selectedName, boolean singleRowHealth) {
         try {
             selectedPatternName = selectedName;
@@ -57,7 +71,7 @@ public class PatternManager {
             savePatterns.remove(ORIGINAL_PATTERN);
             savePatterns.remove(RANDOM_PATTERN);
 
-            PatternsConfig value = new PatternsConfig(savePatterns, selectedPatternName, singleRowHealth);
+            PatternsConfig value = new PatternsConfig(savePatterns, selectedPatternName, singleRowHealth, hueShiftMultiplier);
 
             try (Writer writer = new FileWriter(configFile)) {
                 GSON.toJson(value, writer);
@@ -74,6 +88,7 @@ public class PatternManager {
         patterns.put(RANDOM_PATTERN, createRandomPattern());
         selectedPatternName = ORIGINAL_PATTERN;
         singleRowHealth = false;
+        hueShiftMultiplier = DEFAULT_HUE_SHIFT_MULTIPLIER;
 
         if (configFile.exists()) {
             try (Reader reader = new FileReader(configFile)) {
@@ -82,6 +97,9 @@ public class PatternManager {
                     if (loadedConfig.patterns != null) patterns.putAll(loadedConfig.patterns);
                     if (patterns.containsKey(loadedConfig.selectedPattern)) selectedPatternName = loadedConfig.selectedPattern;
                     singleRowHealth = loadedConfig.singleRowHealth;
+                    if (loadedConfig.hueShiftMultiplier != null && Double.isFinite(loadedConfig.hueShiftMultiplier)) {
+                        hueShiftMultiplier = loadedConfig.hueShiftMultiplier;
+                    }
                 }
             } catch (IOException e) {
                 e.printStackTrace();
@@ -135,14 +153,24 @@ public class PatternManager {
         return resultArray;
     }
 
-    public static Supplier<ShaderInstance> getShader(float health, float u0, float u1, float v0, float v1) {
+    public static boolean hasHeartEffect() {
+        return health != -1 || hueShift != 0;
+    }
+
+    public static Supplier<ShaderInstance> takeHeartShader(float u0, float u1, float v0, float v1) {
+        float maskedHealth = health;
+        float hueOffset = hueShift;
+        health = -1;
+        hueShift = 0;
+
         return () -> {
             ShaderInstance shader = PartialHearts.SHADER;
 
             shader.safeGetUniform("UVStart").set(u0, v0);
             shader.safeGetUniform("UVEnd").set(u1, v1);
 
-            shader.safeGetUniform("Mask").set(PatternManager.createMask(health));
+            shader.safeGetUniform("Mask").set(maskedHealth == -1 ? FULL_HEART_MASK : createMask(maskedHealth));
+            shader.safeGetUniform("HueShift").set(hueOffset);
             return shader;
         };
     }
@@ -206,5 +234,6 @@ public class PatternManager {
         loadPatterns();
     }
 
-    public record PatternsConfig(Map<String, int[]> patterns, String selectedPattern, boolean singleRowHealth) {}
+    public record PatternsConfig(Map<String, int[]> patterns, String selectedPattern, boolean singleRowHealth,
+                                 Double hueShiftMultiplier) {}
 }

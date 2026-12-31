@@ -7,6 +7,9 @@ Enable **Single Row Health** in the customization menu or set `"singleRowHealth"
 
 The vanilla HUD shows health and absorption on separate rows. Each row keeps the usual two points per heart up to a maximum of 20 points. Above that, the row scales to ten hearts using your selected pixel pattern. For example, 25 of 40 health points fills 6¼ hearts. Absorption uses its own maximum and disappears when depleted.
 
+### Heart Hue Shift
+The vanilla HUD shifts filled health hearts by `(max health - 20) × hueShiftMultiplier` degrees when your maximum health exceeds 20, with or without Single Row Health. Set `"hueShiftMultiplier": 0.75` in `config/partialhearts.json` to control the degrees per extra health point. At the default of 0.75 degrees, 40 maximum health shifts the hue by 15 degrees. Use 0 to disable the shift or a negative value to reverse it.
+
 ### Highly customizable
 ![Custom health bar](https://cdn.modrinth.com/data/yCDCIq0C/images/e7a4caf4890d393b7963e4f1918f6f96ba0a5e72.gif)
 You can create fun patterns etched into your hearts as they lose health. With the built-in menu you can tweak the pixel removal settings to your heart's content (pun intended).
