@@ -15,6 +15,15 @@ dependencies {
     modCompileOnly "curse.maven:armorpoints-396094:${rootProject.armorpointspp_forge}"
     modCompileOnly "curse.maven:overflowing-bars-852662:${rootProject.overflowingbars_forge}"
     modCompileOnly "curse.maven:immediatelyfast-686911:${rootProject.immediatelyfast_fabric}"
+
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4"))
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 loom {

@@ -1,6 +1,8 @@
 {
   "pattern_edit_screen.title": "Edit Pattern",
   "patternlist.title": "Patterns",
+  "patternlist.single_row_health": "Single Row Health",
+  "patternlist.single_row_health.tooltip": "Give health and absorption separate rows. Each row scales to ten hearts only when its maximum exceeds 20 points.",
 
   "patternlist.selectpattern": "Select",
   "patternlist.new": "New",

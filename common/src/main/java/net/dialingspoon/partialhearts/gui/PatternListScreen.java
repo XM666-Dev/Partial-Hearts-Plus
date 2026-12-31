@@ -11,6 +11,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ContainerObjectSelectionList;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -28,7 +30,8 @@ public class PatternListScreen extends Screen {
 
     private final Screen parent;
 
-    private String selectedPatternName = PatternManager.getSelectedPatternName();
+    private String selectedPatternName;
+    private boolean singleRowHealth;
     private final Map<String, int[]> patterns;
     private PatternList patternList;
     private long initTime;
@@ -38,26 +41,32 @@ public class PatternListScreen extends Screen {
         this.parent = parent;
 
         patterns = PatternManager.loadPatterns();
+        selectedPatternName = PatternManager.getSelectedPatternName();
+        singleRowHealth = PatternManager.isSingleRowHealth();
     }
 
     @Override
     protected void init() {
         initTime = Util.getMillis();
-        this.patternList = new PatternList(this.minecraft, this.width, 175, 30, 22);
+        this.patternList = new PatternList(this.minecraft, this.width, this.height - 62, 30, 22);
         this.addRenderableWidget(this.patternList);
 
         int buttonY = this.height - 26;
         Button newButton = Button.builder(Component.translatable("patternlist.new"), b -> this.minecraft.setScreen(new PatternEditScreen(this)))
-                .pos(this.width / 2 - 100, buttonY)
+                .pos(this.width / 2 - 145, buttonY)
                 .size(60, 20)
                 .build();
 
         Button doneButton = Button.builder(Component.translatable("gui.done"), b -> onClose())
-                .pos(this.width / 2 + 40, buttonY)
+                .pos(this.width / 2 + 85, buttonY)
                 .size(60, 20)
                 .build();
 
         this.addRenderableWidget(newButton);
+        this.addRenderableWidget(CycleButton.onOffBuilder(singleRowHealth)
+                .withTooltip(value -> Tooltip.create(Component.translatable("patternlist.single_row_health.tooltip")))
+                .create(this.width / 2 - 80, buttonY, 160, 20, Component.translatable("patternlist.single_row_health"),
+                        (button, value) -> singleRowHealth = value));
         this.addRenderableWidget(doneButton);
     }
 
@@ -82,7 +91,7 @@ public class PatternListScreen extends Screen {
 
     @Override
     public void onClose() {
-        PatternManager.savePatterns(patterns, selectedPatternName, patterns.get(selectedPatternName));
+        PatternManager.savePatterns(patterns, selectedPatternName, singleRowHealth);
         this.minecraft.setScreen(parent);
     }
 

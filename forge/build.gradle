@@ -40,8 +40,8 @@ dependencies {
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionForge')
 
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.4.1"))
-    implementation(include("io.github.llamalad7:mixinextras-forge:0.5.0"))
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4"))
+    implementation(include("io.github.llamalad7:mixinextras-forge:0.5.4"))
 
     compileOnly("curse.maven:colorful-hearts-854213:${rootProject.colorfulhearts_forge}")
     compileOnly("curse.maven:armorpoints-396094:${rootProject.armorpointspp_forge}")

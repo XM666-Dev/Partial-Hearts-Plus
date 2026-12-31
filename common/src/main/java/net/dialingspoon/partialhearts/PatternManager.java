@@ -22,6 +22,7 @@ public class PatternManager {
     public static final String ORIGINAL_PATTERN = "original";
     public static final String RANDOM_PATTERN = "random";
     private static String selectedPatternName = ORIGINAL_PATTERN;
+    private static boolean singleRowHealth;
     private static int[] selectedPattern;
     private static int[] usedPixels;
     public static float displayHealthFloat = -1;
@@ -43,10 +44,15 @@ public class PatternManager {
         PatternManager.selectedPattern = selectedPattern;
     }
 
-    public static void savePatterns(Map<String, int[]> patterns, String selectedName, int[] selectedPattern) {
+    public static boolean isSingleRowHealth() {
+        return singleRowHealth;
+    }
+
+    public static void savePatterns(Map<String, int[]> patterns, String selectedName, boolean singleRowHealth) {
         try {
             selectedPatternName = selectedName;
-            PatternManager.selectedPattern = selectedPattern;
+            selectedPattern = patterns.get(selectedName);
+            PatternManager.singleRowHealth = singleRowHealth;
 
             File configFile = new File(Minecraft.getInstance().gameDirectory, "config/partialhearts.json");
             configFile.getParentFile().mkdirs();
@@ -56,7 +62,7 @@ public class PatternManager {
             savePatterns.remove(ORIGINAL_PATTERN);
             savePatterns.remove(RANDOM_PATTERN);
 
-            PatternsConfig value = new PatternsConfig(savePatterns, selectedPatternName);
+            PatternsConfig value = new PatternsConfig(savePatterns, selectedPatternName, singleRowHealth);
 
             try (Writer writer = new FileWriter(configFile)) {
                 GSON.toJson(value, writer);
@@ -71,12 +77,17 @@ public class PatternManager {
         Map<String, int[]> patterns = new HashMap<>();
         patterns.put(ORIGINAL_PATTERN, createOriginalPattern());
         patterns.put(RANDOM_PATTERN, createRandomPattern());
+        selectedPatternName = ORIGINAL_PATTERN;
+        singleRowHealth = false;
 
         if (configFile.exists()) {
             try (Reader reader = new FileReader(configFile)) {
                 PatternsConfig loadedConfig = GSON.fromJson(reader, PatternsConfig.class);
-                patterns.putAll(loadedConfig.patterns);
-                selectedPatternName = loadedConfig.selectedPattern;
+                if (loadedConfig != null) {
+                    if (loadedConfig.patterns != null) patterns.putAll(loadedConfig.patterns);
+                    if (patterns.containsKey(loadedConfig.selectedPattern)) selectedPatternName = loadedConfig.selectedPattern;
+                    singleRowHealth = loadedConfig.singleRowHealth;
+                }
             } catch (IOException e) {
                 e.printStackTrace();
             }
@@ -146,16 +157,23 @@ public class PatternManager {
     }
 
     public static float[] createMask(float health) {
-        int[] pixelOrder = selectedPattern;
+        return createMask(health, selectedPattern, singleRowHealth);
+    }
+
+    static float[] createMask(float health, int[] pixelOrder, boolean keepLastPixel) {
         float[] mask = new float[81];
 
-        long usedIndicesCount = Arrays.stream(pixelOrder)
+        int usedIndicesCount = Arrays.stream(pixelOrder)
                 .max()
                 .getAsInt();
 
         double lastHeartFraction = 1 - (health % 2) / 2.0;
         lastHeartFraction = lastHeartFraction == 1 ? 0 : lastHeartFraction;
         int fullPixelsToRemove = (int) Math.ceil(lastHeartFraction * (usedIndicesCount + 1));
+        // A large maximum can compress the entire remaining bar below one visible pixel.
+        if (keepLastPixel && health > 0 && health < 2) {
+            fullPixelsToRemove = Math.min(fullPixelsToRemove, usedIndicesCount);
+        }
 
         for (int i = 0; i < pixelOrder.length; i++) {
             if (pixelOrder[i] < fullPixelsToRemove && pixelOrder[i] != 0) {
@@ -221,13 +239,9 @@ public class PatternManager {
         loadPatterns();
     }
 
-    public static final class PatternsConfig {
-        private final Map<String, int[]> patterns;
-        private final String selectedPattern;
-
-        public PatternsConfig(Map<String, int[]> patterns, String selectedPattern) {
-            this.patterns = Map.copyOf(patterns);
-            this.selectedPattern = selectedPattern;
+    public record PatternsConfig(Map<String, int[]> patterns, String selectedPattern, boolean singleRowHealth) {
+        public PatternsConfig {
+            if (patterns != null) patterns = Map.copyOf(patterns);
         }
     }
 }
